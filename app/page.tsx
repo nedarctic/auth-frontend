@@ -1,6 +1,8 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "./api/auth/[...nextauth]/route";
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import { AddBookDialog } from "@/components/add-book-dialog";
 
 
 export type Book = {
@@ -33,11 +35,13 @@ const getBooks = async (access_token: string): Promise<{ success: boolean; error
 
 export default async function Home() {
   const session = await getServerSession(authOptions);
-  const { accessToken } = session!;
+
 
   if (!session) {
     redirect('/login');
   }
+
+  const { accessToken } = session!;
 
   const { success, error, data } = await getBooks(accessToken);
 
@@ -49,7 +53,10 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col p-6 gap-6">
-      <p className="font-extrabold text-xl">Books</p>
+      <div className="flex justify-between">
+        <p className="font-extrabold text-xl">Books</p>
+        <AddBookDialog />
+      </div>
       <ul className="list-disc pl-4 gap-4">
         {data?.map(book =>
         (<li key={book.id}>
